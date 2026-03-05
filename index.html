@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PROJECT HANUMAN MK-1 — Vertical Mobility Warfare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ════════════════════════════════════════════════════
+     THEME TOKENS — DARK / LIGHT
+  ════════════════════════════════════════════════════ */
+  :root {
+    /* Transition for theme switches */
+    --theme-speed: 0.5s;
+  }
+
+  [data-theme="dark"] {
+    --bg0:    #04070F;
+    --bg1:    #080F1E;
+    --bg2:    #0C1528;
+    --bg3:    #101D35;
+    --bg4:    #152343;
+    --fire:   #FF4D2E;
+    --fire2:  #FF7A4D;
+    --cyan:   #00D4FF;
+    --cyan2:  #4DE4FF;
+    --amber:  #FFBA08;
+    --jade:   #00E598;
+    --danger: #FF2B5E;
+    --violet: #B06BFF;
+    --t0:     #EEF2FF;
+    --t1:     #8AAAC8;
+    --t2:     #2E4A6A;
+    --t3:     #162233;
+    --shadow-card: 0 8px 40px rgba(0,0,0,0.6);
+    --shadow-glow: 0 0 40px rgba(0,212,255,0.15);
+    --border-sub:  rgba(0,212,255,0.08);
+    --border-mid:  rgba(0,212,255,0.18);
+    --border-hi:   rgba(0,212,255,0.4);
+    --noise-opacity: 0.025;
+  }
+
+  [data-theme="light"] {
+    --bg0:    #F0F3FA;
+    --bg1:    #E6EAF5;
+    --bg2:    #FFFFFF;
+    --bg3:    #FFFFFF;
+    --bg4:    #F8FAFF;
+    --fire:   #D93B1A;
+    --fire2:  #F05030;
+    --cyan:   #0090C0;
+    --cyan2:  #00AADB;
+    --amber:  #C08800;
+    --jade:   #009960;
+    --danger: #CC0040;
+    --violet: #7040CC;
+    --t0:     #0A1628;
+    --t1:     #3A5880;
+    --t2:     #8AA4BE;
+    --t3:     #D0DDF0;
+    --shadow-card: 0 4px 30px rgba(0,0,0,0.1);
+    --shadow-glow: 0 0 30px rgba(0,144,192,0.08);
+    --border-sub:  rgba(10,22,40,0.08);
+    --border-mid:  rgba(10,22,40,0.15);
+    --border-hi:   rgba(10,22,40,0.35);
+    --noise-opacity: 0.015;
+  }
+
+  /* ════════════════════════════════════════════════════
+     RESET & BASE
+  ════════════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body {
+    background: var(--bg0);
+    color: var(--t0);
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+    transition: background var(--theme-speed), color var(--theme-speed);
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: var(--noise-opacity);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Grid pattern */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 1;
+    transition: opacity var(--theme-speed);
+  }
+  [data-theme="light"] body::after { opacity: 0.4; }
+
+  section { position: relative; z-index: 1; }
+  img { max-width: 100%; }
+  a { text-decoration: none; }
+
+  /* ════════════════════════════════════════════════════
+     SCROLL PROGRESS BAR
+  ════════════════════════════════════════════════════ */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--fire), var(--amber), var(--cyan));
+    z-index: 2000;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 10px var(--fire);
+  }
+
+  /* ════════════════════════════════════════════════════
+     NAVIGATION
+  ════════════════════════════════════════════════════ */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    transition: background 0.4s, border-color 0.4s, backdrop-filter 0.4s;
+    background: transparent;
+  }
+  nav.scrolled {
+    background: rgba(4,7,15,0.85);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--border-sub);
+  }
+  [data-theme="light"] nav.scrolled {
+    background: rgba(240,243,250,0.85);
+  }
+
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 0.2em;
+    color: var(--t0);
+    display: flex; align-items: center; gap: 10px;
+    transition: color var(--theme-speed);
+  }
+  .nav-logo .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--jade);
+    box-shadow: 0 0 10px var(--jade);
+    animation: pulse 2s infinite;
+  }
+  .nav-logo span { color: var(--fire); }
+
+  .nav-center {
+    display: flex;
+    list-style: none;
+    gap: 36px;
+  }
+  .nav-center a {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--t1);
+    text-transform: uppercase;
+    position: relative;
+    transition: color 0.25s;
+    padding-bottom: 4px;
+  }
+  .nav-center a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--cyan);
+    transition: width 0.3s ease;
+  }
+  .nav-center a:hover { color: var(--t0); }
+  .nav-center a:hover::after { width: 100%; }
+
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  /* Theme toggle */
+  .theme-toggle {
+    width: 44px; height: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border-mid);
+    border-radius: 12px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.3s, border-color 0.3s;
+    flex-shrink: 0;
+  }
+  .theme-toggle::before {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--fire);
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), background 0.3s;
+    box-shadow: 0 0 8px var(--fire);
+  }
+  [data-theme="light"] .theme-toggle::before {
+    transform: translateX(20px);
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+
+  .nav-signal {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--jade);
+    display: flex; align-items: center; gap: 7px;
+  }
+  .nav-signal::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--jade);
+    box-shadow: 0 0 8px var(--jade);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ════════════════════════════════════════════════════
+     HERO SECTION
+  ════════════════════════════════════════════════════ */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    text-align: center;
+    padding: 130px 48px 100px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Particle canvas */
+  #hero-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Animated gradient orbs */
+  .hero-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    animation: orb-drift 15s ease-in-out infinite;
+  }
+  .hero-orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,77,46,0.12) 0%, transparent 70%);
+    top: 10%; left: -10%;
+    animation-delay: 0s;
+  }
+  .hero-orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,212,255,0.1) 0%, transparent 70%);
+    top: -5%; right: -5%;
+    animation-delay: -7s;
+  }
+  .hero-orb-3 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,186,8,0.07) 0%, transparent 70%);
+    bottom: 0; right: 20%;
+    animation-delay: -3s;
+  }
+
+  @keyframes orb-drift {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(60px,-40px) scale(1.1); }
+    66% { transform: translate(-30px,50px) scale(0.95); }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+
+  .hero-classify {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.4em;
+    color: var(--danger);
+    border: 1px solid rgba(255,43,94,0.35);
+    padding: 7px 22px;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fade-up 0.8s ease 0.2s forwards;
+    background: rgba(255,43,94,0.04);
+    backdrop-filter: blur(4px);
+  }
+  .hero-classify::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--danger);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--danger);
+    animation: pulse 1.5s infinite;
+  }
+
+  .hero-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem; letter-spacing: 0.3em;
+    color: var(--cyan);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fade-up 0.8s ease 0.5s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(5rem, 16vw, 14rem);
+    line-height: 0.88;
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fade-up 0.9s ease 0.7s forwards;
+    position: relative;
+  }
+  .hero-title .line-project {
+    display: block;
+    font-size: 0.22em;
+    letter-spacing: 0.55em;
+    color: var(--t1);
+    margin-bottom: 4px;
+  }
+  .hero-title .line-hanuman {
+    display: block;
+    color: var(--t0);
+    text-shadow: 0 0 80px rgba(255,77,46,0.3);
+    position: relative;
+    transition: color var(--theme-speed);
+  }
+  /* Glitch effect */
+  .hero-title .line-hanuman::before,
+  .hero-title .line-hanuman::after {
+    content: 'HANUMAN';
+    position: absolute; top: 0; left: 0; right: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hero-title .line-hanuman::before {
+    color: var(--fire);
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    animation: glitch-top 4s infinite steps(1);
+    animation-delay: 1s;
+  }
+  .hero-title .line-hanuman::after {
+    color: var(--cyan);
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    animation: glitch-bot 4s infinite steps(1);
+    animation-delay: 2s;
+  }
+  @keyframes glitch-top {
+    0%,90%,100% { transform: none; opacity: 0; }
+    92% { transform: translateX(-4px); opacity: 0.6; }
+    94% { transform: translateX(3px); opacity: 0.5; }
+    96% { transform: none; opacity: 0; }
+  }
+  @keyframes glitch-bot {
+    0%,88%,100% { transform: none; opacity: 0; }
+    90% { transform: translateX(5px); opacity: 0.5; }
+    93% { transform: translateX(-3px); opacity: 0.4; }
+    95% { transform: none; opacity: 0; }
+  }
+
+  .hero-title .line-mk {
+    display: block;
+    font-size: 0.18em;
+    letter-spacing: 0.7em;
+    color: var(--t2);
+    margin-top: 8px;
+  }
+
+  .hero-tagline {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(1rem, 2.2vw, 1.4rem);
+    font-weight: 300;
+    color: var(--t1);
+    max-width: 680px;
+    margin: 32px auto 0;
+    letter-spacing: 0.02em;
+    line-height: 1.7;
+    opacity: 0;
+    animation: fade-up 0.9s ease 1s forwards;
+  }
+  .hero-tagline em { color: var(--cyan); font-style: normal; font-weight: 500; }
+
+  /* Stats row */
+  .hero-stats {
+    display: flex; gap: 0;
+    margin-top: 72px;
+    opacity: 0;
+    animation: fade-up 0.9s ease 1.3s forwards;
+    border: 1px solid var(--border-sub);
+    background: rgba(8,15,30,0.6);
+    backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  [data-theme="light"] .hero-stats {
+    background: rgba(255,255,255,0.7);
+  }
+  .hero-stat {
+    padding: 28px 44px;
+    border-right: 1px solid var(--border-sub);
+    flex: 1; min-width: 140px;
+    transition: background 0.3s;
+  }
+  .hero-stat:last-child { border-right: none; }
+  .hero-stat:hover { background: rgba(0,212,255,0.04); }
+  .hero-stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.8rem;
+    color: var(--amber);
+    line-height: 1;
+    display: block;
+    letter-spacing: 0.05em;
+  }
+  .hero-stat-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.25em;
+    color: var(--t2);
+    text-transform: uppercase;
+    margin-top: 6px;
+    display: block;
+  }
+
+  .hero-scroll-hint {
+    position: absolute;
+    bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.3em;
+    color: var(--t2);
+    opacity: 0;
+    animation: fade-up 0.8s ease 1.8s forwards;
+  }
+  .scroll-mouse {
+    width: 22px; height: 34px;
+    border: 1px solid var(--t2);
+    border-radius: 11px;
+    position: relative;
+  }
+  .scroll-mouse::before {
+    content: '';
+    width: 2px; height: 6px;
+    background: var(--cyan);
+    position: absolute;
+    top: 6px; left: 50%; transform: translateX(-50%);
+    border-radius: 1px;
+    animation: scroll-wheel 1.8s ease-in-out infinite;
+  }
+  @keyframes scroll-wheel {
+    0% { opacity: 1; transform: translateX(-50%) translateY(0); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  }
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ════════════════════════════════════════════════════
+     SHARED LAYOUT
+  ════════════════════════════════════════════════════ */
+  .section-wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 120px 48px;
+  }
+  .section-header { margin-bottom: 72px; }
+
+  .s-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.35em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 20px;
+  }
+  .s-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--cyan);
+  }
+
+  .s-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--t0);
+    margin-bottom: 20px;
+    letter-spacing: -0.02em;
+    transition: color var(--theme-speed);
+  }
+  .s-title em { color: var(--fire); font-style: normal; }
+  .s-title .c { color: var(--cyan); font-style: normal; }
+  .s-title .a { color: var(--amber); font-style: normal; }
+
+  .s-sub {
+    font-size: 1.05rem; font-weight: 300;
+    color: var(--t1);
+    max-width: 640px;
+    line-height: 1.75;
+    transition: color var(--theme-speed);
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-mid), transparent);
+    margin: 72px 0;
+  }
+
+  /* Reveal animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.75s cubic-bezier(0.16,1,0.3,1),
+                transform 0.75s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.on { opacity: 1; transform: none; }
+  .d1 { transition-delay: 0.08s; }
+  .d2 { transition-delay: 0.16s; }
+  .d3 { transition-delay: 0.24s; }
+  .d4 { transition-delay: 0.32s; }
+  .d5 { transition-delay: 0.40s; }
+
+  /* ════════════════════════════════════════════════════
+     CARDS
+  ════════════════════════════════════════════════════ */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.35s, transform 0.4s cubic-bezier(0.16,1,0.3,1),
+                box-shadow 0.4s, background var(--theme-speed);
+    will-change: transform;
+  }
+  .card::after {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .card:hover {
+    border-color: var(--border-mid);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+  .card-fire { border-left: 2px solid var(--fire); }
+  .card-fire::after { background: linear-gradient(135deg, rgba(255,77,46,0.06) 0%, transparent 60%); }
+  .card-fire:hover::after { opacity: 1; }
+
+  .card-cyan { border-left: 2px solid var(--cyan); }
+  .card-cyan::after { background: linear-gradient(135deg, rgba(0,212,255,0.06) 0%, transparent 60%); }
+  .card-cyan:hover::after { opacity: 1; }
+
+  .card-amber { border-left: 2px solid var(--amber); }
+  .card-amber::after { background: linear-gradient(135deg, rgba(255,186,8,0.06) 0%, transparent 60%); }
+  .card-amber:hover::after { opacity: 1; }
+
+  .card-jade { border-left: 2px solid var(--jade); }
+  .card-jade::after { background: linear-gradient(135deg, rgba(0,229,152,0.06) 0%, transparent 60%); }
+  .card-jade:hover::after { opacity: 1; }
+
+  .card-danger { border-left: 2px solid var(--danger); }
+  .card-danger::after { background: linear-gradient(135deg, rgba(255,43,94,0.06) 0%, transparent 60%); }
+  .card-danger:hover::after { opacity: 1; }
+
+  .card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem; font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+    color: var(--t0);
+    transition: color var(--theme-speed);
+  }
+  .card p {
+    font-size: 0.93rem; color: var(--t1); line-height: 1.75;
+    transition: color var(--theme-speed);
+  }
+
+  /* Tag chips */
+  .chip {
+    display: inline-flex; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.2em;
+    padding: 4px 12px;
+    border: 1px solid;
+    text-transform: uppercase;
+    margin: 3px;
+    transition: background 0.25s;
+  }
+  .chip-fire  { color: var(--fire);   border-color: rgba(255,77,46,0.35); }
+  .chip-cyan  { color: var(--cyan);   border-color: rgba(0,212,255,0.35); }
+  .chip-amber { color: var(--amber);  border-color: rgba(255,186,8,0.35); }
+  .chip-jade  { color: var(--jade);   border-color: rgba(0,229,152,0.35); }
+  .chip-danger{ color: var(--danger); border-color: rgba(255,43,94,0.35); }
+  .chip-violet{ color: var(--violet); border-color: rgba(176,107,255,0.35); }
+  .chip:hover { background: rgba(255,255,255,0.04); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 01 — CONCEPT
+  ════════════════════════════════════════════════════ */
+  #concept { background: linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%); }
+
+  .concept-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+  }
+  .concept-body p {
+    color: var(--t1); margin-bottom: 22px;
+    font-size: 1.0rem; line-height: 1.8;
+    transition: color var(--theme-speed);
+  }
+  .concept-body strong { color: var(--t0); font-weight: 600; }
+
+  .scenario-ticker {
+    background: var(--bg3);
+    border: 1px solid var(--border-sub);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .scenario-ticker::before {
+    content: '"MEGHADOOT"';
+    position: absolute; top: -11px; right: 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: var(--fire);
+    background: var(--bg3);
+    padding: 0 8px;
+    transition: background var(--theme-speed);
+  }
+  .ticker-header {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.3em;
+    color: var(--fire);
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ticker-header::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--fire);
+    box-shadow: 0 0 10px var(--fire);
+    animation: pulse 1.5s infinite;
+  }
+  .ticker-row {
+    display: flex; gap: 18px;
+    margin-bottom: 20px; padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-sub);
+    font-size: 0.9rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .ticker-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .ticker-row.tshow { opacity: 1; transform: none; }
+  .t-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; color: var(--amber);
+    min-width: 90px; padding-top: 2px;
+    flex-shrink: 0;
+  }
+  .t-action { color: var(--t1); line-height: 1.6; transition: color var(--theme-speed); }
+
+  .outcome-box {
+    margin-top: 24px;
+    padding: 18px 22px;
+    background: rgba(0,229,152,0.04);
+    border-left: 2px solid var(--jade);
+  }
+  .outcome-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.2em;
+    color: var(--jade); margin-bottom: 6px;
+  }
+  .outcome-text { font-size: 0.88rem; color: var(--t1); line-height: 1.65; transition: color var(--theme-speed); }
+
+  /* Value proposition cards */
+  .value-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 16px; }
+  .val-card {
+    padding: 36px;
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .val-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.2em;
+    margin-bottom: 14px;
+  }
+  .val-amount {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.2rem; line-height: 1;
+    margin-bottom: 12px; letter-spacing: 0.03em;
+  }
+  .val-desc { font-size: 0.9rem; color: var(--t1); line-height: 1.65; transition: color var(--theme-speed); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 02 — STRATEGIC
+  ════════════════════════════════════════════════════ */
+  #strategic { background: var(--bg1); }
+
+  .scenario-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+    gap: 20px;
+  }
+  .sc-card {
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .sc-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,212,255,0.03) 0%, transparent 50%);
+    transition: opacity 0.4s;
+    opacity: 0;
+  }
+  .sc-card:hover {
+    border-color: var(--border-mid);
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-card);
+  }
+  .sc-card:hover::before { opacity: 1; }
+
+  .sc-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem; line-height: 1;
+    color: rgba(0,212,255,0.05);
+    position: absolute; top: 16px; right: 20px;
+    letter-spacing: 0.1em;
+    pointer-events: none;
+    transition: color 0.4s;
+  }
+  .sc-card:hover .sc-number { color: rgba(0,212,255,0.08); }
+
+  .sc-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.25em;
+    padding: 4px 12px;
+    border: 1px solid;
+    display: inline-block;
+    margin-bottom: 20px;
+  }
+  .sc-badge.green { color: var(--jade); border-color: rgba(0,229,152,0.35); }
+  .sc-badge.amber { color: var(--amber); border-color: rgba(255,186,8,0.35); }
+  .sc-badge.red   { color: var(--danger); border-color: rgba(255,43,94,0.35); }
+
+  .sc-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.0rem; font-weight: 700;
+    color: var(--t0); margin-bottom: 14px;
+    letter-spacing: -0.01em;
+    transition: color var(--theme-speed);
+  }
+  .sc-card p { font-size: 0.9rem; color: var(--t1); line-height: 1.7; transition: color var(--theme-speed); }
+  .sc-card p + p { margin-top: 12px; }
+
+  /* Doctrine box */
+  .doctrine-wrap {
+    margin-top: 56px;
+    background: linear-gradient(135deg, rgba(255,77,46,0.07) 0%, var(--bg2) 50%);
+    border: 1px solid rgba(255,77,46,0.2);
+    padding: 64px;
+    text-align: center;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .doctrine-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    color: var(--fire); letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .doctrine-sub { font-size: 0.95rem; color: var(--t1); max-width: 560px; margin: 0 auto; transition: color var(--theme-speed); }
+  .doctrine-phases {
+    display: flex; justify-content: center;
+    margin-top: 52px;
+    border-top: 1px solid rgba(255,77,46,0.15);
+  }
+  .dp {
+    padding: 36px 48px;
+    border-right: 1px solid rgba(255,77,46,0.15);
+    flex: 1; min-width: 140px; text-align: center;
+    transition: background 0.3s;
+  }
+  .dp:last-child { border-right: none; }
+  .dp:hover { background: rgba(255,77,46,0.04); }
+  .dp-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3.5rem; color: var(--fire);
+    opacity: 0.3; line-height: 1; display: block;
+  }
+  .dp-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em;
+    color: var(--amber); margin: 10px 0 8px; display: block;
+  }
+  .dp-desc { font-size: 0.82rem; color: var(--t2); transition: color var(--theme-speed); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 03 — ENGINEERING
+  ════════════════════════════════════════════════════ */
+  #engineering { background: var(--bg0); }
+
+  .eng-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
+
+  .eq-block {
+    background: var(--bg1);
+    border: 1px solid var(--border-sub);
+    padding: 30px 32px;
+    margin: 24px 0;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .eq-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-sub);
+    font-size: 0.87rem;
+  }
+  .eq-row:last-child { border-bottom: none; }
+  .eq-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.08em;
+    color: var(--t2); transition: color var(--theme-speed);
+  }
+  .eq-val { font-family: 'JetBrains Mono', monospace; font-weight: 500; }
+  .eq-val.ok   { color: var(--jade); }
+  .eq-val.warn { color: var(--amber); }
+  .eq-val.bad  { color: var(--danger); }
+  .eq-val.info { color: var(--cyan); }
+
+  .verdict {
+    padding: 20px 26px;
+    border: 1px solid;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 24px;
+    display: flex; align-items: center; gap: 14px;
+    line-height: 1.5;
+  }
+  .verdict::before { content: '▮'; font-size: 1.2rem; }
+  .verdict.bad    { color: var(--danger); border-color: rgba(255,43,94,0.3);  background: rgba(255,43,94,0.04); }
+  .verdict.warn   { color: var(--amber);  border-color: rgba(255,186,8,0.3);  background: rgba(255,186,8,0.04); }
+  .verdict.cond   { color: var(--cyan);   border-color: rgba(0,212,255,0.3);  background: rgba(0,212,255,0.04); }
+  .verdict.ok     { color: var(--jade);   border-color: rgba(0,229,152,0.3);  background: rgba(0,229,152,0.04); }
+
+  .constraint-list {
+    list-style: none; margin-top: 28px;
+  }
+  .constraint-list li {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-sub);
+    font-size: 0.92rem; color: var(--t1);
+    line-height: 1.65;
+    transition: color var(--theme-speed);
+  }
+  .constraint-list li::before {
+    content: '◆'; color: var(--fire);
+    font-size: 0.5rem; margin-top: 6px; flex-shrink: 0;
+  }
+
+  /* Zone matrix */
+  .zone-matrix {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 2px; margin-top: 64px;
+  }
+  .zone {
+    padding: 40px 32px;
+    position: relative; overflow: hidden;
+  }
+  .zone::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0.06;
+  }
+  .zone-red   { border-top: 3px solid var(--danger); }
+  .zone-red::before   { background: var(--danger); }
+  .zone-amber { border-top: 3px solid var(--amber); }
+  .zone-amber::before { background: var(--amber); }
+  .zone-jade  { border-top: 3px solid var(--jade); }
+  .zone-jade::before  { background: var(--jade); }
+
+  .zone-hdr {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 24px;
+    display: flex; align-items: baseline; gap: 12px;
+  }
+  .zone-pct {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.6rem; line-height: 1; letter-spacing: 0.05em;
+  }
+  .zone-item {
+    font-size: 0.85rem; color: var(--t1);
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; gap: 10px; align-items: flex-start;
+    line-height: 1.5;
+    transition: color var(--theme-speed);
+  }
+  [data-theme="light"] .zone-item { border-bottom-color: rgba(0,0,0,0.06); }
+  .zone-dot { flex-shrink: 0; margin-top: 4px; font-size: 0.55rem; }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 04 — ARCHITECTURE
+  ════════════════════════════════════════════════════ */
+  #architecture { background: var(--bg1); }
+
+  .arch-grid {
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1px;
+    position: relative;
+    margin-bottom: 56px;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .arch-grid::before {
+    content: 'INTEGRATED SYSTEM ARCHITECTURE';
+    position: absolute; top: -11px; left: 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.3em;
+    color: var(--cyan);
+    background: var(--bg2);
+    padding: 0 12px;
+    transition: background var(--theme-speed);
+  }
+  .arch-node {
+    padding: 36px 28px;
+    border: 1px solid var(--border-sub);
+    text-align: center;
+    transition: all 0.35s;
+    position: relative; overflow: hidden;
+  }
+  .arch-node::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(0,212,255,0.06) 0%, transparent 70%);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  .arch-node:hover {
+    background: rgba(0,212,255,0.03);
+    border-color: var(--border-mid);
+  }
+  .arch-node:hover::after { opacity: 1; }
+  .arch-icon { font-size: 2.4rem; margin-bottom: 16px; display: block; }
+  .arch-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em;
+    color: var(--cyan); margin-bottom: 10px; display: block;
+  }
+  .arch-desc { font-size: 0.82rem; color: var(--t2); line-height: 1.6; transition: color var(--theme-speed); }
+  .arch-spec {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; color: var(--amber);
+    margin-top: 12px; display: block;
+  }
+
+  .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .spec-table { width: 100%; border-collapse: collapse; margin-top: 18px; }
+  .spec-table tr { border-bottom: 1px solid var(--border-sub); }
+  .spec-table td { padding: 12px 0; }
+  .spec-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.08em;
+    color: var(--t2); width: 50%;
+    transition: color var(--theme-speed);
+  }
+  .spec-table td:last-child {
+    color: var(--cyan); font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 05 — OPERATIONS
+  ════════════════════════════════════════════════════ */
+  #operations { background: var(--bg0); }
+
+  .ops-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .ops-card {
+    background: var(--bg2);
+    padding: 52px 48px;
+    position: relative; overflow: hidden;
+    transition: background 0.35s, var(--theme-speed);
+    cursor: default;
+  }
+  .ops-card:hover { background: var(--bg3); }
+  .ops-card-bg {
+    position: absolute; top: 0; right: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 10rem; font-weight: 900;
+    opacity: 0.025; line-height: 1;
+    pointer-events: none; color: var(--cyan);
+    letter-spacing: 0.1em;
+  }
+  .ops-meta { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .ops-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--t0); margin-bottom: 14px;
+    letter-spacing: -0.01em;
+    transition: color var(--theme-speed);
+  }
+  .ops-card p { font-size: 0.92rem; color: var(--t1); margin-bottom: 24px; line-height: 1.75; transition: color var(--theme-speed); }
+
+  .ops-tl {
+    margin-top: 24px;
+    border-left: 1px solid rgba(0,212,255,0.2);
+    padding-left: 22px;
+  }
+  .ops-tl-item { margin-bottom: 20px; position: relative; }
+  .ops-tl-item::before {
+    content: '';
+    position: absolute; left: -28px; top: 8px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 10px var(--cyan);
+  }
+  .ops-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem; letter-spacing: 0.15em;
+    color: var(--amber); margin-bottom: 4px;
+  }
+  .ops-text { font-size: 0.87rem; color: var(--t1); line-height: 1.65; transition: color var(--theme-speed); }
+  .ops-result {
+    margin-top: 28px;
+    padding: 18px 22px;
+    background: rgba(0,229,152,0.04);
+    border-left: 2px solid var(--jade);
+  }
+  .ops-result strong {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.2em;
+    color: var(--jade); display: block; margin-bottom: 6px;
+  }
+  .ops-result span { font-size: 0.87rem; color: var(--t1); transition: color var(--theme-speed); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 06 — LIMITATIONS
+  ════════════════════════════════════════════════════ */
+  #limitations { background: var(--bg1); }
+
+  .risk-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 22px; }
+  .risk-card {
+    background: var(--bg2);
+    border: 1px solid rgba(255,43,94,0.1);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.35s;
+  }
+  .risk-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  }
+  .risk-card:hover {
+    border-color: rgba(255,43,94,0.25);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card);
+  }
+  .risk-card.r-amber::before { background: linear-gradient(to right, var(--amber), transparent); }
+  .risk-card.r-fire::before  { background: linear-gradient(to right, var(--fire), transparent); }
+  .risk-card.r-red::before   { background: linear-gradient(to right, var(--danger), transparent); }
+  .risk-card.r-cyan::before  { background: linear-gradient(to right, var(--cyan), transparent); }
+  .risk-card.r-violet::before{ background: linear-gradient(to right, var(--violet), transparent); }
+
+  .risk-sev {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.25em;
+    padding: 4px 12px; border: 1px solid;
+    display: inline-block; margin-bottom: 18px;
+  }
+  .sev-critical { color: var(--danger);  border-color: rgba(255,43,94,0.4); }
+  .sev-high     { color: var(--amber);   border-color: rgba(255,186,8,0.4); }
+  .sev-medium   { color: var(--cyan);    border-color: rgba(0,212,255,0.4); }
+
+  .risk-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--t0); margin-bottom: 14px;
+    letter-spacing: -0.01em;
+    transition: color var(--theme-speed);
+  }
+  .risk-detail { font-size: 0.9rem; color: var(--t1); line-height: 1.72; transition: color var(--theme-speed); }
+  .risk-metric { margin-top: 18px; display: flex; align-items: baseline; gap: 12px; }
+  .risk-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2rem; color: var(--danger); letter-spacing: 0.05em;
+  }
+  .risk-lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.15em; color: var(--t2); line-height: 1.5;
+    transition: color var(--theme-speed);
+  }
+
+  /* Failure chain */
+  .fail-chain {
+    margin-top: 64px;
+    padding: 52px;
+    background: rgba(255,43,94,0.03);
+    border: 1px solid rgba(255,43,94,0.15);
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .fail-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--danger);
+    margin-bottom: 32px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .fail-label::before {
+    content: '⚡';
+    font-size: 1.2rem;
+  }
+  .chain-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+  .chain-step {
+    background: rgba(255,43,94,0.07);
+    border: 1px solid rgba(255,43,94,0.2);
+    padding: 12px 18px;
+    font-size: 0.8rem; color: var(--t1);
+    text-align: center; min-width: 120px;
+    transition: color var(--theme-speed);
+  }
+  .chain-arrow { color: var(--danger); font-size: 1.1rem; padding: 0 6px; }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 07 — FUTURE
+  ════════════════════════════════════════════════════ */
+  #future { background: var(--bg0); }
+
+  .research-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  .r-card {
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    padding: 36px;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    position: relative; overflow: hidden;
+  }
+  .r-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+  .r-card:hover {
+    border-color: var(--border-mid);
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-card), var(--shadow-glow);
+  }
+  .r-card:hover::after { transform: scaleX(1); }
+  .r-priority {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem; letter-spacing: 0.25em;
+    color: var(--cyan); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .r-priority::before { content: ''; width: 20px; height: 1px; background: var(--cyan); }
+  .r-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--t0); margin-bottom: 14px;
+    letter-spacing: -0.01em;
+    transition: color var(--theme-speed);
+  }
+  .r-card p { font-size: 0.88rem; color: var(--t1); line-height: 1.72; transition: color var(--theme-speed); }
+  .r-horizon { margin-top: 24px; display: flex; align-items: center; gap: 12px; }
+  .r-bar {
+    flex: 1; height: 3px;
+    background: var(--border-sub);
+    border-radius: 2px; overflow: hidden;
+  }
+  .r-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--fire));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .r-hl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.1em;
+    color: var(--t2); white-space: nowrap;
+    transition: color var(--theme-speed);
+  }
+
+  /* Investment grid */
+  .invest-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 2px; margin-top: 64px;
+  }
+  .invest-item {
+    padding: 36px 28px; text-align: center;
+    background: var(--bg2);
+    border: 1px solid var(--border-sub);
+    transition: all 0.35s;
+  }
+  .invest-item:hover {
+    background: var(--bg3);
+    border-color: var(--border-mid);
+  }
+  .invest-rank {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; color: rgba(0,212,255,0.1);
+    line-height: 1; margin-bottom: 16px;
+    letter-spacing: 0.1em;
+  }
+  .invest-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.12em;
+    color: var(--cyan); margin-bottom: 12px;
+  }
+  .invest-desc { font-size: 0.85rem; color: var(--t2); line-height: 1.6; transition: color var(--theme-speed); }
+
+  /* ════════════════════════════════════════════════════
+     SECTION 08 — CONCLUSION
+  ════════════════════════════════════════════════════ */
+  #conclusion {
+    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg0) 100%);
+    position: relative; overflow: hidden;
+  }
+  #conclusion::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 500px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255,77,46,0.1) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .conclude-wrap { max-width: 900px; margin: 0 auto; text-align: center; }
+
+  .quote-block {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(1.2rem, 2.8vw, 1.9rem);
+    font-style: italic; font-weight: 300;
+    color: var(--t1); line-height: 1.65;
+    margin: 56px 0;
+    padding: 0 48px;
+    position: relative;
+    transition: color var(--theme-speed);
+  }
+  .quote-block::before,
+  .quote-block::after {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 6rem; color: rgba(255,77,46,0.12);
+    position: absolute; line-height: 1; font-style: normal;
+  }
+  .quote-block::before { content: '"'; top: -28px; left: 0; }
+  .quote-block::after  { content: '"'; bottom: -56px; right: 0; }
+
+  .val-grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 72px; }
+  .val3-item {
+    padding: 44px 36px; background: var(--bg2);
+    border-top: 2px solid; text-align: center;
+    transition: background var(--theme-speed);
+  }
+  .val3-item.c1 { border-color: var(--cyan); }
+  .val3-item.c2 { border-color: var(--fire); }
+  .val3-item.c3 { border-color: var(--amber); }
+  .val3-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem; letter-spacing: 0.15em;
+    margin-bottom: 18px;
+  }
+  .val3-item.c1 .val3-title { color: var(--cyan); }
+  .val3-item.c2 .val3-title { color: var(--fire); }
+  .val3-item.c3 .val3-title { color: var(--amber); }
+  .val3-text { font-size: 0.9rem; color: var(--t1); line-height: 1.72; transition: color var(--theme-speed); }
+
+  .final-box {
+    margin-top: 72px; padding: 64px;
+    background: var(--bg2);
+    border: 1px solid rgba(255,77,46,0.15);
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .final-box h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 800;
+    color: var(--fire); margin-bottom: 24px;
+    letter-spacing: -0.01em;
+  }
+  .final-box p {
+    font-size: 1.0rem; color: var(--t1);
+    max-width: 680px; margin: 0 auto 20px;
+    line-height: 1.8;
+    transition: color var(--theme-speed);
+  }
+  .final-box p em { color: var(--cyan); font-style: normal; font-weight: 500; }
+  .final-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+
+  /* ════════════════════════════════════════════════════
+     FOOTER
+  ════════════════════════════════════════════════════ */
+  footer {
+    background: var(--bg0);
+    border-top: 1px solid var(--border-sub);
+    padding: 44px 48px;
+    display: flex;
+    justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+    transition: background var(--theme-speed), border-color var(--theme-speed);
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.9rem; letter-spacing: 0.2em;
+    color: var(--t2);
+    transition: color var(--theme-speed);
+  }
+  .footer-logo span { color: var(--fire); }
+  .footer-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--t2);
+    transition: color var(--theme-speed);
+  }
+
+  /* ════════════════════════════════════════════════════
+     RESPONSIVE
+  ════════════════════════════════════════════════════ */
+  @media (max-width: 1100px) {
+    .concept-split { grid-template-columns: 1fr; gap: 48px; }
+    .scenario-cards-grid { grid-template-columns: 1fr; }
+    .arch-grid { grid-template-columns: repeat(2,1fr); }
+    .research-grid { grid-template-columns: repeat(2,1fr); }
+    .invest-grid { grid-template-columns: repeat(2,1fr); }
+    .val-grid-3 { grid-template-columns: 1fr; gap: 2px; }
+  }
+  @media (max-width: 768px) {
+    .section-wrap { padding: 80px 24px; }
+    nav { padding: 0 24px; }
+    .nav-center { display: none; }
+    .hero-stats { flex-direction: column; }
+    .hero-stat { border-right: none; border-bottom: 1px solid var(--border-sub); }
+    .eng-cols { grid-template-columns: 1fr; gap: 40px; }
+    .zone-matrix { grid-template-columns: 1fr; }
+    .ops-grid { grid-template-columns: 1fr; }
+    .risk-grid { grid-template-columns: 1fr; }
+    .research-grid { grid-template-columns: 1fr; }
+    .invest-grid { grid-template-columns: repeat(2,1fr); }
+    .spec-grid { grid-template-columns: 1fr; }
+    .doctrine-wrap { padding: 40px 24px; }
+    .doctrine-phases { flex-direction: column; }
+    .dp { border-right: none; border-bottom: 1px solid rgba(255,77,46,0.15); padding: 24px; }
+    .fail-chain { padding: 32px 24px; }
+    .final-box { padding: 40px 24px; }
+    .value-grid { grid-template-columns: 1fr; }
+    .scenario-cards-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; text-align: center; }
+    .hero-title { font-size: clamp(4rem, 18vw, 8rem); }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ══ PROGRESS BAR ══ -->
+<div id="progress-bar"></div>
+
+<!-- ══ NAVIGATION ══ -->
+<nav id="main-nav">
+  <a href="#hero" class="nav-logo">
+    <div class="dot"></div>
+    HANUMAN <span>MK-1</span>
+  </a>
+  <ul class="nav-center">
+    <li><a href="#concept">Concept</a></li>
+    <li><a href="#strategic">Strategic</a></li>
+    <li><a href="#engineering">Engineering</a></li>
+    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#operations">Operations</a></li>
+    <li><a href="#limitations">Limitations</a></li>
+    <li><a href="#future">Future</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-signal">ANALYSIS ACTIVE</div>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle light/dark mode"></button>
+  </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-orb hero-orb-1"></div>
+  <div class="hero-orb hero-orb-2"></div>
+  <div class="hero-orb hero-orb-3"></div>
+
+  <div class="hero-content">
+    <div class="hero-classify">◈ TECHNICAL ASSESSMENT DOCUMENT ◈ FEBRUARY 2026 ◈</div>
+    <div class="hero-badge">PROJECT DESIGNATION: HANUMAN MK-1 // VERTICAL MOBILITY WARFARE SYSTEM</div>
+    <h1 class="hero-title">
+      <span class="line-project">PROJECT</span>
+      <span class="line-hanuman">HANUMAN</span>
+      <span class="line-mk">MK — 1</span>
+    </h1>
+    <p class="hero-tagline">
+      <em>Vertical mobility is the ultimate asymmetric advantage</em> in Himalayan warfare.
+      When infantry ignores gravity, geography ceases to be a barrier — it becomes a weapon.
+    </p>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-val" data-count="18500">0</span>
+        <span class="hero-stat-lbl">Max Altitude · Feet</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">120s</span>
+        <span class="hero-stat-lbl">Tactical Impulse</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val" data-count="144">0</span>
+        <span class="hero-stat-lbl">Verified Thrust · kg</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val">5×</span>
+        <span class="hero-stat-lbl">Micro-Turbine Array</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-val" data-count="275">0</span>
+        <span class="hero-stat-lbl">AI Compute · TOPS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <div class="scroll-mouse"></div>
+    SCROLL TO EXPLORE
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     01 CONCEPT
+══════════════════════════════════════════════════ -->
+<section id="concept">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 01 // Concept Overview</div>
+      <h2 class="s-title">The <em>Pavan-Putra</em> Concept</h2>
+      <p class="s-sub">A conceptual advanced aerial mobility platform — blending micro-turbine propulsion, edge AI, and mythological doctrine into a wearable combat system.</p>
+    </div>
+
+    <div class="concept-split">
+      <div class="concept-body reveal d1">
+        <p>The Hanuman MK-1 is a conceptual <strong>personal jet-propulsion combat platform</strong> designed around the idea that vertical mobility represents the final unconquered dimension in ground warfare. Inspired by the mythological Hanuman — the divine warrior who flew between mountains in seconds — the system envisions infantry who ascend vertical terrain at 80 km/h, bypass conventional kill-zones, and strike from unexpected vectors.</p>
+        <p>The concept proposes a wearable exoskeleton equipped with five micro-turbine thrusters, an AI stabilization suite, multi-spectral sensor fusion, and swarm coordination logic. Flight is a tactical tool, not a transport solution.</p>
+        <p>The core doctrine is <strong>"Vayu-Veg"</strong> — Velocity of Wind. The 4-minute flight envelope is reframed not as a constraint, but as a precisely timed tactical impulse.</p>
+        <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 4px;">
+          <span class="chip chip-fire">Combat Insertion</span>
+          <span class="chip chip-cyan">AI-Stabilized</span>
+          <span class="chip chip-amber">High Altitude</span>
+          <span class="chip chip-jade">Swarm Logic</span>
+          <span class="chip chip-fire">Micro-Turbine</span>
+          <span class="chip chip-cyan">Sensor Fusion</span>
+          <span class="chip chip-violet">Design Doctrine</span>
+        </div>
+      </div>
+
+      <div class="scenario-ticker reveal d2" id="ticker-box">
+        <div class="ticker-header">◈ SCENARIO "MEGHADOOT" ◈ SIACHEN · 18,500 FT</div>
+        <div class="ticker-row" data-delay="0">
+          <span class="t-time">T − 60s</span>
+          <span class="t-action">Team "Bajrang" (4 operators) deploy from silent vehicle 2 km from base of Point 5800.</span>
+        </div>
+        <div class="ticker-row" data-delay="400">
+          <span class="t-time">T − 0s</span>
+          <span class="t-action">Ignition. Micro-turbine whine splits glacier silence. Operators lock harnesses.</span>
+        </div>
+        <div class="ticker-row" data-delay="800">
+          <span class="t-time">T + 45s</span>
+          <span class="t-action">Team ascends 2,000 ft vertical ice face at 80 km/h. Not climbing — flowing upward like reverse rain.</span>
+        </div>
+        <div class="ticker-row" data-delay="1200">
+          <span class="t-time">T + 90s</span>
+          <span class="t-action">"Drishti" AI auto-identifies targets through blizzard via thermal fusion. HUDs mark all 4 positions.</span>
+        </div>
+        <div class="ticker-row" data-delay="1600">
+          <span class="t-time">T + 120s</span>
+          <span class="t-action">Neutralization complete. Post secured. Enemy expected climbers — operators arrived from above.</span>
+        </div>
+        <div class="outcome-box">
+          <div class="outcome-lbl">PROJECTED OUTCOME</div>
+          <div class="outcome-text">6-hour ice assault under fire → 2-minute vertical breach. Zero friendly casualties. This is not science fiction. This is Project Hanuman.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="reveal">
+      <div class="s-label">Strategic Value Proposition</div>
+      <div class="value-grid" style="margin-top: 16px;">
+        <div class="val-card">
+          <div class="val-badge" style="color: var(--danger);">◈ CONVENTIONAL ASSET</div>
+          <div class="val-amount" style="color: var(--danger);">₹800 Crore</div>
+          <div class="val-desc">1× Apache Attack Helicopter + 2 Pilots<br/>Limited flexibility · High value target · Requires airfield infrastructure</div>
+        </div>
+        <div class="val-card">
+          <div class="val-badge" style="color: var(--jade);">◈ HANUMAN BATTALION</div>
+          <div class="val-amount" style="color: var(--jade);">₹800 Crore</div>
+          <div class="val-desc">200 Mk-1 Suits + 200 Operators<br/>Distributed capability · Swarm scalable · Deploy from any terrain</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     02 STRATEGIC
+══════════════════════════════════════════════════ -->
+<section id="strategic">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 02 // Strategic Context</div>
+      <h2 class="s-title">Vertical Warfare in the <em>Himalayan Theatre</em></h2>
+      <p class="s-sub">Geography is both the greatest defender and the greatest adversary in mountain warfare. Vertical mobility rewrites those rules entirely.</p>
+    </div>
+
+    <div class="scenario-cards-grid">
+      <div class="sc-card reveal d1">
+        <span class="sc-number">01</span>
+        <div class="sc-badge green">HISTORICAL SIMULATION</div>
+        <h3>Kargil 1999 — Tiger Hill Vertical Flank</h3>
+        <p>Indian infantry assaulted vertical ice faces at gradients above 70° under sustained machine-gun fire from entrenched enemy bunkers. The climb required 6–8 hours, arriving exhausted with direct fire exposure.</p>
+        <p>The Hanuman simulation projects two squads (8 units) summiting in 120 seconds via a "Vertical Flank" — bypassing kill zones entirely and landing atop enemy bunkers from above. Projected outcome: &lt;15 minutes, near-zero friendly casualties.</p>
+      </div>
+      <div class="sc-card reveal d2">
+        <span class="sc-number">02</span>
+        <div class="sc-badge amber">GREY ZONE DETERRENCE</div>
+        <h3>Galwan 2020 — Rapid Ridge Denial</h3>
+        <p>Adversary troops occupied ridge lines faster than Indian foot patrols could ascend, granting tactical height advantage during the standoff. Physical dominance of elevation determines outcome.</p>
+        <p>Hanuman units configured for non-lethal deterrence hover 50 ft above contested ridge lines, using 120 dB turbine signature as an acoustic denial weapon — establishing presence before the adversary can climb.</p>
+      </div>
+      <div class="sc-card reveal d3">
+        <span class="sc-number">03</span>
+        <div class="sc-badge red">COUNTER-TERROR PURSUIT</div>
+        <h3>Pahalgam 2025 — Eagle's Claw</h3>
+        <p>Terrorists ambushed a convoy then retreated up 60° slopes into dense pine cover. Attack helicopters could not identify targets through foliage. Ground forces took 4 hours to cordon — 26 fatalities, perpetrators escaped.</p>
+        <p>Four Mk-1 units deploy immediately post-ambush. "Drishti" employs Thermal/LiDAR fusion to track heat signatures through tree cover — immediate containment within the "Golden Hour."</p>
+      </div>
+      <div class="sc-card reveal d4">
+        <span class="sc-number">04</span>
+        <div class="sc-badge amber">URBAN COUNTER-TERROR</div>
+        <h3>Mumbai 26/11 — Vajra Top-Down Breach</h3>
+        <p>Terrorists secured upper floors, burning stairwells and cutting vertical access. Commandos faced a "funnel" — forced to clear room-by-room from below. The Taj siege lasted 60 hours.</p>
+        <p>Mk-1 units ascend to the 20th floor in 15 seconds. Simultaneous window breaches render the enemy's stairwell-focused defense entirely obsolete.</p>
+      </div>
+    </div>
+
+    <div class="doctrine-wrap reveal">
+      <div class="doctrine-title">DOCTRINE OF VAYU-VEG</div>
+      <p class="doctrine-sub">The 4-minute flight envelope is not a constraint. It is a precisely timed tactical weapon — the "Tactical Impulse" defining every operation.</p>
+      <div class="doctrine-phases">
+        <div class="dp">
+          <span class="dp-num">1</span>
+          <span class="dp-name">INFILTRATION</span>
+          <span class="dp-desc">Vehicle or foot approach to launch point. Maintain acoustic silence.</span>
+        </div>
+        <div class="dp">
+          <span class="dp-num">2</span>
+          <span class="dp-name">THE LEAP</span>
+          <span class="dp-desc">120-second AI-stabilized ascent. Bypass all conventional access routes.</span>
+        </div>
+        <div class="dp">
+          <span class="dp-num">3</span>
+          <span class="dp-name">COMBAT</span>
+          <span class="dp-desc">Boots on ground at the decisive point. Swarm coordination via Drishti HUD.</span>
+        </div>
+        <div class="dp">
+          <span class="dp-num">4</span>
+          <span class="dp-name">EXTRACTION</span>
+          <span class="dp-desc">120-second descent. Reload from pre-positioned cache. Reset.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     03 ENGINEERING
+══════════════════════════════════════════════════ -->
+<section id="engineering">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 03 // Engineering Reality Check</div>
+      <h2 class="s-title">Physics-Based <em>Feasibility</em> Analysis</h2>
+      <p class="s-sub">Cutting through design fiction to hard numbers — where thermodynamics, Newtonian mechanics, and atmospheric physics impose absolute limits.</p>
+    </div>
+
+    <div class="eng-cols">
+      <div>
+        <div class="reveal">
+          <div class="s-label">THRUST-TO-WEIGHT PHYSICS</div>
+          <p style="color: var(--t1); margin-bottom: 20px; font-size: 0.93rem; line-height: 1.75;">Five micro-turbines provide a maximum verified thrust of 144 kg. The fundamental constraint T ≥ mg governs everything downstream.</p>
+          <div class="eq-block">
+            <div class="eq-row"><span class="eq-lbl">TOTAL AVAILABLE THRUST</span><span class="eq-val ok">144 kg-force</span></div>
+            <div class="eq-row"><span class="eq-lbl">Pilot mass</span><span class="eq-val info">80 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">Suit + hardware mass</span><span class="eq-val info">30 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">Fuel for ~4 min flight</span><span class="eq-val info">16 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">REALISTIC PAYLOAD MARGIN</span><span class="eq-val warn">18 kg max</span></div>
+            <div class="eq-row"><span class="eq-lbl">Document claim — 500 kg payload</span><span class="eq-val bad">PHYSICALLY IMPOSSIBLE</span></div>
+            <div class="eq-row"><span class="eq-lbl">Thrust deficit factor</span><span class="eq-val bad">4.35× required</span></div>
+          </div>
+          <div class="verdict bad">500 kg payload claim violates Newtonian mechanics by 435%. Maximum realistic payload: 18 kg.</div>
+        </div>
+
+        <div class="reveal" style="margin-top: 48px;">
+          <div class="s-label">ENDURANCE THERMODYNAMICS</div>
+          <p style="color: var(--t1); margin-bottom: 20px; font-size: 0.93rem; line-height: 1.75;">Jet A-1 energy density (12,000 Wh/kg) is 48× lithium-ion. The 20-minute endurance claim collapses under fuel-weight accounting.</p>
+          <div class="eq-block">
+            <div class="eq-row"><span class="eq-lbl">Fuel burn rate at hover</span><span class="eq-val info">4 L/min</span></div>
+            <div class="eq-row"><span class="eq-lbl">Fuel for 20-min endurance</span><span class="eq-val warn">80 L = 64 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">Launch weight with 20-min fuel</span><span class="eq-val bad">174 kg total</span></div>
+            <div class="eq-row"><span class="eq-lbl">Available thrust</span><span class="eq-val info">144 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">Verified realistic endurance</span><span class="eq-val ok">4–8 minutes</span></div>
+          </div>
+          <div class="verdict bad">20-minute endurance violates thrust-to-weight constraints. System cannot lift off with required fuel load.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="reveal">
+          <div class="s-label">HIGH ALTITUDE PERFORMANCE</div>
+          <p style="color: var(--t1); margin-bottom: 20px; font-size: 0.93rem; line-height: 1.75;">At 18,000 ft the atmosphere provides only 60% of sea-level oxygen. Air density falls from 1.225 to 0.735 kg/m³.</p>
+          <div class="eq-block">
+            <div class="eq-row"><span class="eq-lbl">Sea level air density</span><span class="eq-val info">1.225 kg/m³</span></div>
+            <div class="eq-row"><span class="eq-lbl">Density at 18,000 ft</span><span class="eq-val warn">0.735 kg/m³ (60%)</span></div>
+            <div class="eq-row"><span class="eq-lbl">Thrust loss at altitude</span><span class="eq-val bad">−40%</span></div>
+            <div class="eq-row"><span class="eq-lbl">Effective thrust at 18,000 ft</span><span class="eq-val warn">~86 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">System weight (no payload)</span><span class="eq-val warn">126 kg</span></div>
+            <div class="eq-row"><span class="eq-lbl">Thrust margin at altitude</span><span class="eq-val bad">CRITICALLY NEGATIVE</span></div>
+          </div>
+          <div class="verdict cond">Conditional. N₂O boost may recover ~30% thrust but introduces thermal stress and weight penalties.</div>
+        </div>
+
+        <div class="reveal" style="margin-top: 48px;">
+          <div class="s-label">SYSTEM CONSTRAINTS</div>
+          <ul class="constraint-list">
+            <li>Jet fuel energy density (12,000 Wh/kg) is optimal — battery hybridisation would reduce performance.</li>
+            <li>N₂O injection adds 1.6 MJ/kg oxygen boost but raises turbine inlet temp 50–100°C, approaching material creep limits.</li>
+            <li>Cold-start issues below −40°C; Jet A-1 gels at −40°C. Himalayan winter temps reach −30 to −40°C.</li>
+            <li>Battery capacity degrades 20–40% at −20°C, affecting avionics and AI compute.</li>
+            <li>Compressor stall and flameout risk increase significantly above 14,000 ft.</li>
+            <li>Single engine failure = 20% thrust loss; two engines = 40% = uncontrolled descent.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone matrix -->
+    <div class="reveal" style="margin-top: 72px;">
+      <div class="s-label">OVERALL FEASIBILITY CLASSIFICATION</div>
+      <p style="color: var(--t1); margin-bottom: 36px; max-width: 620px; font-size: 0.95rem; line-height: 1.75;">Multi-domain physics review classifies all major system elements. Only 34% of proposed capabilities are achievable with current or near-term technology.</p>
+      <div class="zone-matrix">
+        <div class="zone zone-red">
+          <div class="zone-hdr" style="color: var(--danger);">
+            <span class="zone-pct" style="color: var(--danger);">36%</span>
+            BLACK ZONE
+          </div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--danger)">◆</span>500 kg payload delivery</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--danger)">◆</span>20-minute urban endurance</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--danger)">◆</span>Complete acoustic stealth at 130 dB</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--danger)">◆</span>Thermal signature elimination</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--danger)">◆</span>Unsuppressed 18,000 ft combat ops</div>
+        </div>
+        <div class="zone zone-amber">
+          <div class="zone-hdr" style="color: var(--amber);">
+            <span class="zone-pct" style="color: var(--amber);">30%</span>
+            GREY ZONE
+          </div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--amber)">◆</span>N₂O-boosted altitude performance</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--amber)">◆</span>Partial acoustic frequency shifting</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--amber)">◆</span>Urban counter-terror operations</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--amber)">◆</span>Full-spectrum swarm coordination</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--amber)">◆</span>Combat effectiveness under fire</div>
+        </div>
+        <div class="zone zone-jade">
+          <div class="zone-hdr" style="color: var(--jade);">
+            <span class="zone-pct" style="color: var(--jade);">34%</span>
+            WHITE ZONE
+          </div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--jade)">◆</span>AI stabilization (PPO algorithm)</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--jade)">◆</span>Jetson AGX Orin edge computing</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--jade)">◆</span>Basic high-altitude insertion (4–8 min)</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--jade)">◆</span>Thermal/LiDAR sensor fusion concept</div>
+          <div class="zone-item"><span class="zone-dot" style="color:var(--jade)">◆</span>Humanitarian / CASEVAC niche roles</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     04 ARCHITECTURE
+══════════════════════════════════════════════════ -->
+<section id="architecture">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 04 // System Architecture</div>
+      <h2 class="s-title">The <em>Pavan-Putra</em> Platform</h2>
+      <p class="s-sub">Four integrated subsystems — the Micro-Turbine Array, Vajra Exoskeleton, Trinetra AI Suite, and Drishti Sensor Fusion — unified into a single operator-worn combat platform.</p>
+    </div>
+
+    <div class="arch-grid reveal">
+      <div class="arch-node">
+        <span class="arch-icon">🔥</span>
+        <span class="arch-name">PROPULSION · AGNI</span>
+        <p class="arch-desc">5× micro-turbine array. 2× arm thrusters for vectoring, 1× backpack main lift, 2× auxiliary. Annular combustors center mass.</p>
+        <span class="arch-spec">140 kg total thrust</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">⚡</span>
+        <span class="arch-name">N₂O BOOST · AGNI INJECT</span>
+        <p class="arch-desc">1 L nitrous oxide tank. Auto-injects above 14,000 ft. Decomposes to N₂ + ½O₂. Recovers up to 30% lost altitude thrust.</p>
+        <span class="arch-spec">+30% thrust at altitude</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🧠</span>
+        <span class="arch-name">AI CORE · TRINETRA</span>
+        <p class="arch-desc">NVIDIA Jetson AGX Orin Industrial. 275 TOPS. Sub-15 ms sensor-to-HUD latency. PPO reinforcement learning for stability.</p>
+        <span class="arch-spec">275 TOPS · −40°C rated</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">👁️</span>
+        <span class="arch-name">SENSOR FUSION · DRISHTI</span>
+        <p class="arch-desc">Thermal + Night Vision + LiDAR fusion via CNN. Daylight-quality imagery through smoke, blizzard, or darkness. Swarm target sharing.</p>
+        <span class="arch-spec">Multi-spectral · Swarm-linked</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🦾</span>
+        <span class="arch-name">CHASSIS · VAJRA</span>
+        <p class="arch-desc">Titanium-graphene composite spine. Engines mount to spine — not arms. Arms steer nozzles only. Boron-carbide armor scales, aerogel thermal lining.</p>
+        <span class="arch-spec">7.62 mm AP resistant</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🦿</span>
+        <span class="arch-name">LANDING · BHUMIPUTRA</span>
+        <p class="arch-desc">Active hydraulic shins absorb 15G impacts. "Hard Landing Protocol" — pilots drop from 20 ft without injury on fuel exhaustion.</p>
+        <span class="arch-spec">15G impact absorption</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🌐</span>
+        <span class="arch-name">SWARM LOGIC · VAYU-NET</span>
+        <p class="arch-desc">Mesh-networked squad HUDs. "One sees, all see" — AI calculates sniper coordinates, broadcasts red-diamond markers to all 20 squad members.</p>
+        <span class="arch-spec">20-unit squad sync</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🛡️</span>
+        <span class="arch-name">SAFETY · DEAD MAN</span>
+        <p class="arch-desc">G-LOC detection via head-slump monitoring. AI initiates auto-land if pilot loses consciousness. Tourniquet cuffs auto-tighten on ballistic trauma.</p>
+        <span class="arch-spec">Autonomous emergency response</span>
+      </div>
+      <div class="arch-node">
+        <span class="arch-icon">🔇</span>
+        <span class="arch-name">ACOUSTIC · METAMATERIAL</span>
+        <p class="arch-desc">Metamaterial liners in exhaust nozzles target ultrasonic frequency shifting. Claimed 60% audible reduction — physics reality: partial attenuation only.</p>
+        <span class="arch-spec">Partial frequency shift</span>
+      </div>
+    </div>
+
+    <div class="spec-grid">
+      <div class="card card-fire reveal d1">
+        <div class="s-label">PROPULSION SPECIFICATIONS</div>
+        <table class="spec-table">
+          <tr><td>Configuration</td><td>5× micro-turbine array</td></tr>
+          <tr><td>Max total thrust</td><td>140–144 kg-force</td></tr>
+          <tr><td>Arm thrusters (×2)</td><td>Vectoring & attitude control</td></tr>
+          <tr><td>Main backpack (×1)</td><td>Primary lift</td></tr>
+          <tr><td>Combustor type</td><td>Annular (mass-centering)</td></tr>
+          <tr><td>Fuel type</td><td>Jet A-1 / Bio-synthetic</td></tr>
+          <tr><td>Burn rate</td><td>~4 L/min at hover throttle</td></tr>
+          <tr><td>Realistic endurance</td><td>4–8 minutes</td></tr>
+        </table>
+      </div>
+      <div class="card card-cyan reveal d2">
+        <div class="s-label">AI & AVIONICS SPECIFICATIONS</div>
+        <table class="spec-table">
+          <tr><td>AI processor</td><td>NVIDIA Jetson AGX Orin</td></tr>
+          <tr><td>Compute capacity</td><td>275 TOPS</td></tr>
+          <tr><td>Operating temperature</td><td>−40°C to +85°C</td></tr>
+          <tr><td>IMU sampling rate</td><td>1,000 Hz</td></tr>
+          <tr><td>Sensor-to-HUD latency</td><td>&lt;15 ms target</td></tr>
+          <tr><td>Stability algorithm</td><td>Proximal Policy Optimization</td></tr>
+          <tr><td>Training data</td><td>5 M virtual Himalayan flight hours</td></tr>
+          <tr><td>Swarm capacity</td><td>20-unit mesh network</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     05 OPERATIONS
+══════════════════════════════════════════════════ -->
+<section id="operations">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 05 // Operational Scenarios</div>
+      <h2 class="s-title">Mission <em>Profiles</em></h2>
+      <p class="s-sub">From Himalayan high-altitude insertion to urban hostage rescue and humanitarian disaster response — each scenario tests vertical mobility at its doctrinal limits.</p>
+    </div>
+
+    <div class="ops-grid">
+      <div class="ops-card reveal d1">
+        <div class="ops-card-bg">ALPHA</div>
+        <div class="ops-meta">
+          <span class="chip chip-danger">COMBAT</span>
+          <span class="chip chip-amber">HIGH ALTITUDE</span>
+        </div>
+        <h3>SIACHEN GLACIER — Mountain Assault</h3>
+        <p>Enemy commando team at 18,500 ft on sheer ice wall. Conventional assault requires 6-hour ice climb under direct fire. Hanuman's Vertical Flank bypasses all kill zones.</p>
+        <div class="ops-tl">
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 000s · DEPLOY</div>
+            <div class="ops-text">8-unit squad launches from concealed base camp. AI performs pre-flight altitude compensation.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 045s · ASCENT</div>
+            <div class="ops-text">2,000 ft vertical face cleared at 80 km/h. Drishti thermal fusion tracks all enemy positions through blizzard.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 090s · CREST</div>
+            <div class="ops-text">Ridge crested above enemy. Swarm HUDs mark all targets with red-diamond overlays. Simultaneous breach initiated.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 120s · SECURE</div>
+            <div class="ops-text">Neutralization complete. Post secured. Fuel consumed: 8 L. Remaining: 8 L for descent.</div>
+          </div>
+        </div>
+        <div class="ops-result">
+          <strong>PROJECTED OUTCOME</strong>
+          <span>6-hour assault → 2-minute engagement. Near-zero friendly casualties.</span>
+        </div>
+      </div>
+
+      <div class="ops-card reveal d2">
+        <div class="ops-card-bg">BRAVO</div>
+        <div class="ops-meta">
+          <span class="chip chip-danger">COUNTER-TERROR</span>
+          <span class="chip chip-cyan">URBAN</span>
+        </div>
+        <h3>URBAN MOUT — Vajra Top-Down Breach</h3>
+        <p>Hostage scenario in high-rise. Adversaries hold upper floors, stairwells compromised. Standard NSG bottom-up clearance yields high operator casualties.</p>
+        <div class="ops-tl">
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 000s · LAUNCH</div>
+            <div class="ops-text">Two 4-unit teams deploy from street level and adjacent naval vessels. Target: 20th floor and 12th floor simultaneously.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 015s · POSITION</div>
+            <div class="ops-text">Team Alpha reaches rooftop. Team Bravo holds hover at 12th-floor balconies. Breach charges placed.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">T + 020s · BREACH</div>
+            <div class="ops-text">Simultaneous multi-point window entry. Enemy defensive setup aimed at stairwells rendered useless.</div>
+          </div>
+        </div>
+        <div class="ops-result">
+          <strong>PROJECTED OUTCOME</strong>
+          <span>60-hour siege → 4-hour surgical operation. Hostage rescue accelerated by 90%.</span>
+        </div>
+      </div>
+
+      <div class="ops-card reveal d3">
+        <div class="ops-card-bg">CHARLIE</div>
+        <div class="ops-meta">
+          <span class="chip chip-fire">SPECIAL OPS</span>
+          <span class="chip chip-amber">AIRDROP</span>
+        </div>
+        <h3>THUNDERBOLT RAID — Air-Drop Insertion</h3>
+        <p>Deep penetration into denied territory. Operators deploy from C-130 Hercules in freefall, transitioning to powered flight before impact — enabling deep strike from beyond radar detection range.</p>
+        <div class="ops-tl">
+          <div class="ops-tl-item">
+            <div class="ops-time">PHASE 1 · AIR</div>
+            <div class="ops-text">Exit C-130 at altitude in freefall. Turbines folded, fuel lines sealed.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">PHASE 2 · TRANSITION</div>
+            <div class="ops-text">At 2,000 ft AGL: turbine ignition. Freefall velocity converted to forward momentum. AI stabilizes attitude.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">PHASE 3 · STRIKE</div>
+            <div class="ops-text">Combat landing on target. Full vertical assault capability from moment of touchdown.</div>
+          </div>
+        </div>
+        <div class="ops-result">
+          <strong>PROJECTED CAPABILITY</strong>
+          <span>Deep-strike operations without helicopter approach signatures.</span>
+        </div>
+      </div>
+
+      <div class="ops-card reveal d4">
+        <div class="ops-card-bg">DELTA</div>
+        <div class="ops-meta">
+          <span class="chip chip-jade">HUMANITARIAN</span>
+          <span class="chip chip-cyan">CASEVAC</span>
+        </div>
+        <h3>SANJEEVANI OPS — Disaster Relief</h3>
+        <p>Dual-use humanitarian capability: the Organ Run (time-critical medical transport) and flood rescue in Uttarakhand-style scenarios where helicopter winches are too slow or dangerous.</p>
+        <div class="ops-tl">
+          <div class="ops-tl-item">
+            <div class="ops-time">ORGAN RUN</div>
+            <div class="ops-text">Live organ transported from crash site to hospital in 15 minutes. 18 kg payload margin sufficient for medical packages.</div>
+          </div>
+          <div class="ops-tl-item">
+            <div class="ops-time">FLOOD RESCUE</div>
+            <div class="ops-text">Operator hovers over raging rivers to reach survivors. No winch delay. Direct human contact enables immediate medical assessment.</div>
+          </div>
+        </div>
+        <div class="ops-result">
+          <strong>FEASIBILITY NOTE</strong>
+          <span>Non-military roles represent the most defensible near-term application.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     06 LIMITATIONS
+══════════════════════════════════════════════════ -->
+<section id="limitations">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 06 // Technical Limitations & Risks</div>
+      <h2 class="s-title">Critical <em>Vulnerabilities</em></h2>
+      <p class="s-sub">An honest multi-domain assessment of gaps between concept and reality — from the physics of thermal signatures to the limits of human cognition under combat stress.</p>
+    </div>
+
+    <div class="risk-grid">
+      <div class="risk-card r-amber reveal d1">
+        <div class="risk-sev sev-critical">◈ CRITICAL VULNERABILITY</div>
+        <h3>Acoustic Signature</h3>
+        <p class="risk-detail">Five micro-turbines at 120,000 RPM generate a sustained 130+ dB acoustic signature — exceeding military jet takeoff noise levels. Metamaterial liners can manipulate frequency bands but cannot eliminate acoustic energy (conservation law violation). Frequency shifting to ultrasonic merely changes detection modality.</p>
+        <div class="risk-metric">
+          <span class="risk-val">130+</span>
+          <span class="risk-lbl">dB SOURCE LEVEL<br/>AUDIBLE 3–5 KM</span>
+        </div>
+      </div>
+
+      <div class="risk-card r-red reveal d2">
+        <div class="risk-sev sev-critical">◈ CRITICAL VULNERABILITY</div>
+        <h3>Thermal Signature — "Flying Torch"</h3>
+        <p class="risk-detail">Microturbine exhaust exceeds 700°C. Five separate exhaust plumes create a distinctive multi-point thermal pattern. Against Himalayan ambient temperatures of −20°C, the contrast is extreme. MANPADS systems (Igla-S, Stinger) with all-aspect IR seekers lock from 5–10 km. No suppression technology can fully mask this without weight penalties that defeat the concept.</p>
+        <div class="risk-metric">
+          <span class="risk-val">700°C</span>
+          <span class="risk-lbl">EXHAUST TEMP<br/>MANPADS LOCK &lt;10 KM</span>
+        </div>
+      </div>
+
+      <div class="risk-card r-fire reveal d3">
+        <div class="risk-sev sev-critical">◈ SEVERELY UNDERESTIMATED</div>
+        <h3>Human Factors & Cognitive Load</h3>
+        <p class="risk-detail">The operator simultaneously manages flight control, navigation, threat detection, HUD interpretation, weapon employment, and swarm communication. Multi-tasking under combat stress degrades performance by 30–50%. Rapid maneuvering generates 2–3G loads. Vestibular disorientation risk is severe in blizzard conditions. Human limits are the dominant operational constraint.</p>
+        <div class="risk-metric">
+          <span class="risk-val">−50%</span>
+          <span class="risk-lbl">COMBAT PERFORMANCE<br/>UNDER COGNITIVE LOAD</span>
+        </div>
+      </div>
+
+      <div class="risk-card r-cyan reveal d4">
+        <div class="risk-sev sev-high">◈ HIGH RISK</div>
+        <h3>Armor Mass Paradox</h3>
+        <p class="risk-detail">The fundamental feedback loop: more armor → more weight → more thrust required → less endurance. With only 18 kg payload margin, torso-only boron-carbide coverage consumes 4 kg minimum. Full-body coverage would consume 15–20 kg — exceeding the entire payload budget. The pilot wears the fuel tank.</p>
+        <div class="risk-metric">
+          <span class="risk-val">18kg</span>
+          <span class="risk-lbl">TOTAL PAYLOAD MARGIN<br/>ARMOR COMPETES DIRECTLY</span>
+        </div>
+      </div>
+
+      <div class="risk-card r-violet reveal d5">
+        <div class="risk-sev sev-high">◈ HIGH RISK</div>
+        <h3>Cyber & Electronic Warfare</h3>
+        <p class="risk-detail">GPS spoofing can redirect operators into hostile territory. Communication jamming isolates individuals from swarm intelligence. AI stabilization system crash = loss of attitude control = uncontrolled descent. No manual override for AI-controlled stabilization exists. Peer adversaries (China, Pakistan) possess mature electronic warfare capabilities.</p>
+        <div class="risk-metric">
+          <span class="risk-val">0</span>
+          <span class="risk-lbl">MANUAL OVERRIDE<br/>FOR AI STABILIZATION</span>
+        </div>
+      </div>
+
+      <div class="risk-card r-amber reveal">
+        <div class="risk-sev sev-high">◈ HIGH RISK</div>
+        <h3>Survivability in Hostile Airspace</h3>
+        <p class="risk-detail">MANPADS proliferation (Stinger, Igla-S, FN-6) means virtually any non-state actor can engage a 700°C thermal source. A downed operator represents significant propaganda value. The "Demigod Effect" framing may actively incentivize adversaries to prioritize downing operators. Legal classification under Geneva Conventions remains unresolved.</p>
+        <div class="risk-metric">
+          <span class="risk-val">5km</span>
+          <span class="risk-lbl">MANPADS ENGAGEMENT RANGE<br/>VS THERMAL SIGNATURE</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="fail-chain reveal">
+      <div class="fail-label">Cascading Failure Chain Analysis</div>
+      <div class="chain-row">
+        <div class="chain-step">Single turbine hit</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">20% thrust loss</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">AI over-compensates</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">Asymmetric torque</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">Uncontrolled spin</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">Fatal descent</div>
+      </div>
+      <div class="chain-row">
+        <div class="chain-step">AI system crash</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">Loss of stabilization</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">No manual fallback</div>
+        <div class="chain-arrow">→</div>
+        <div class="chain-step">Catastrophic impact</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     07 FUTURE
+══════════════════════════════════════════════════ -->
+<section id="future">
+  <div class="section-wrap">
+    <div class="section-header reveal">
+      <div class="s-label">Section 07 // Future Research Directions</div>
+      <h2 class="s-title">Realistic <em>Technology Pathways</em></h2>
+      <p class="s-sub">Where the concept's most defensible elements point — transforming design fiction into actionable research vectors with genuine operational potential.</p>
+    </div>
+
+    <div class="research-grid">
+      <div class="r-card reveal d1">
+        <div class="r-priority">PRIORITY RESEARCH VECTOR</div>
+        <h3>Unmanned Jet Mobility Platform</h3>
+        <p>Removing the human eliminates the most critical constraint. An unmanned jet mobility platform retains vertical mobility advantages while removing G-LOC risk, cognitive overload, and survivability concerns. Higher payload margins without human physiological limits.</p>
+        <div class="r-horizon">
+          <span class="r-hl">NEAR</span>
+          <div class="r-bar"><div class="r-fill" data-w="75"></div></div>
+          <span class="r-hl">5–7 YRS</span>
+        </div>
+      </div>
+      <div class="r-card reveal d2">
+        <div class="r-priority">PRIORITY RESEARCH VECTOR</div>
+        <h3>Indigenous Turbine Development</h3>
+        <p>India's Atmanirbhar Bharat initiative creates a pathway for DRDO/ISRO micro-turbine R&D. Partnership with Absolute Composites (diesel-fueled, longer-endurance) offers near-term feasibility. Diesel fuel eliminates Jet A-1 gelling at altitude.</p>
+        <div class="r-horizon">
+          <span class="r-hl">MEDIUM</span>
+          <div class="r-bar"><div class="r-fill" data-w="55"></div></div>
+          <span class="r-hl">8–12 YRS</span>
+        </div>
+      </div>
+      <div class="r-card reveal d3">
+        <div class="r-priority">MATERIALS SCIENCE FRONTIER</div>
+        <h3>Thermal Suppression Technology</h3>
+        <p>Exhaust plume management through enhanced mixing chambers, ceramic insulation, and directed-flow nozzles can reduce detectable thermal contrast without unacceptable weight penalties. Multi-spectral stealth materials beyond aerogel.</p>
+        <div class="r-horizon">
+          <span class="r-hl">MEDIUM</span>
+          <div class="r-bar"><div class="r-fill" data-w="45"></div></div>
+          <span class="r-hl">10–15 YRS</span>
+        </div>
+      </div>
+      <div class="r-card reveal d1">
+        <div class="r-priority">AI / AUTONOMY PATHWAY</div>
+        <h3>Advanced RL for Altitude Operations</h3>
+        <p>Expanding the PPO-based Digital Twin training with comprehensive high-altitude turbulence modeling, multi-engine failure simulation, and adversarial weather data. Sub-5 ms control loop latency via custom ASIC development.</p>
+        <div class="r-horizon">
+          <span class="r-hl">NEAR</span>
+          <div class="r-bar"><div class="r-fill" data-w="80"></div></div>
+          <span class="r-hl">3–5 YRS</span>
+        </div>
+      </div>
+      <div class="r-card reveal d2">
+        <div class="r-priority">DOCTRINAL DEVELOPMENT</div>
+        <h3>Legal Framework for Aerial Operators</h3>
+        <p>The Geneva Convention classification gap — aircraft or infantry? — must be resolved before deployment. Rules of engagement for aerial personal mobility in non-permissive airspace require new international legal instruments.</p>
+        <div class="r-horizon">
+          <span class="r-hl">MEDIUM</span>
+          <div class="r-bar"><div class="r-fill" data-w="40"></div></div>
+          <span class="r-hl">5–10 YRS</span>
+        </div>
+      </div>
+      <div class="r-card reveal d3">
+        <div class="r-priority">NICHE OPERATIONAL FOCUS</div>
+        <h3>High-Altitude Medical Evacuation</h3>
+        <p>The most immediately defensible application: CASEVAC from terrain inaccessible to helicopters. Single-operator lift of an 18 kg medical payload enables golden-hour evacuation from Siachen-grade terrain. Uncontested airspace eliminates MANPADS concerns entirely.</p>
+        <div class="r-horizon">
+          <span class="r-hl">NEAR</span>
+          <div class="r-bar"><div class="r-fill" data-w="70"></div></div>
+          <span class="r-hl">4–6 YRS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top: 56px;">
+      <div class="s-label">RECOMMENDED INVESTMENT PRIORITY MATRIX</div>
+      <div class="invest-grid">
+        <div class="invest-item">
+          <div class="invest-rank">01</div>
+          <div class="invest-name">INDIGENOUS R&D</div>
+          <div class="invest-desc">DRDO micro-turbine development. Absolute Composites partnership. Diesel-fuel adaptation.</div>
+        </div>
+        <div class="invest-item">
+          <div class="invest-rank">02</div>
+          <div class="invest-name">HEAVY-LIFT DRONES</div>
+          <div class="invest-desc">Superior logistics solution. 500 kg real payload. No human risk. Lower cost per mission.</div>
+        </div>
+        <div class="invest-item">
+          <div class="invest-rank">03</div>
+          <div class="invest-name">LOITERING MUNITIONS</div>
+          <div class="invest-desc">Superior strike option. Persistent ISR. Precision engagement. Lower cost per effect.</div>
+        </div>
+        <div class="invest-item">
+          <div class="invest-rank">04</div>
+          <div class="invest-name">JET SUIT — NICHE</div>
+          <div class="invest-desc">CASEVAC and reconnaissance only. Not viable as primary combat platform.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════
+     08 CONCLUSION
+══════════════════════════════════════════════════ -->
+<section id="conclusion">
+  <div class="section-wrap">
+    <div class="section-header reveal" style="text-align:center; max-width:800px; margin-left:auto; margin-right:auto;">
+      <div class="s-label" style="justify-content:center;">Section 08 // Conclusion & Vision</div>
+      <h2 class="s-title">The Role of <em>Conceptual Design</em><br/>in Defense Innovation</h2>
+    </div>
+
+    <div class="conclude-wrap">
+      <div class="quote-block reveal">
+        The Hanuman Mk-1 serves as the modernization of our warrior spirit. It combines the wisdom of the Vedas — Dharma — with the speed of the Vector — Velocity — ensuring India controls the highest battlefields on Earth.
+      </div>
+
+      <div class="val-grid-3 reveal">
+        <div class="val3-item c1">
+          <div class="val3-title">DOCTRINAL VALUE</div>
+          <p class="val3-text">Design fiction that provokes generals and engineers to think seriously about vertical mobility as a doctrinal priority. The scenarios expose real tactical gaps that conventional platforms do not address.</p>
+        </div>
+        <div class="val3-item c2">
+          <div class="val3-title">ENGINEERING CATALYST</div>
+          <p class="val3-text">By stress-testing physics of personal jet propulsion at its limits, the concept identifies real R&D pathways — unmanned variants, thermal management, indigenous turbine programs — that demand serious investment.</p>
+        </div>
+        <div class="val3-item c3">
+          <div class="val3-title">STRATEGIC SIGNAL</div>
+          <p class="val3-text">The concept's timing and mythological framing carry information operations value. Nations that shape the narrative around future warfare influence the doctrinal choices of adversaries before a single prototype flies.</p>
+        </div>
+      </div>
+
+      <div class="final-box reveal">
+        <h3>FINAL ASSESSMENT</h3>
+        <p>The Hanuman MK-1 is imaginative but technically flawed as a combat platform. 36% of its elements violate physics. 30% require major breakthroughs. Only 34% are achievable today. Yet its greatest value was never hardware — it was the question it forces every defense planner to answer.</p>
+        <p><em>When your adversary can ignore gravity, what does terrain mean? What does a defensive perimeter mean? What does "inaccessible" mean?</em></p>
+        <p>Conceptual design that reshapes doctrine is worth more than a hundred feasibility reports. Project Hanuman succeeds not by flying — but by making us think differently about what it means when soldiers do.</p>
+        <div class="final-chips">
+          <span class="chip chip-fire">Design Fiction</span>
+          <span class="chip chip-cyan">Strategic Doctrine</span>
+          <span class="chip chip-amber">Vertical Mobility</span>
+          <span class="chip chip-jade">Defense Innovation</span>
+          <span class="chip chip-danger">Physics Limits</span>
+          <span class="chip chip-cyan">Future Warfare</span>
+          <span class="chip chip-amber">Himalayan Doctrine</span>
+          <span class="chip chip-fire">Atmanirbhar Bharat</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-logo">PROJECT <span>HANUMAN MK-1</span> — TECHNICAL ANALYSIS REPORT</div>
+  <div class="footer-meta">MULTI-DISCIPLINARY DEFENSE SYSTEMS ANALYSIS · FEBRUARY 2026 · CONFIDENTIAL ASSESSMENT</div>
+</footer>
+
+
+<!-- ══════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════ -->
+<script>
+/* ─── THEME TOGGLE ─────────────────────────────── */
+const html = document.documentElement;
+const toggleBtn = document.getElementById('theme-toggle');
+toggleBtn.addEventListener('click', () => {
+  html.dataset.theme = html.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+/* ─── SCROLL PROGRESS BAR ───────────────────────── */
+const progressBar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const maxScroll = document.body.scrollHeight - window.innerHeight;
+  progressBar.style.width = (scrolled / maxScroll * 100) + '%';
+}, { passive: true });
+
+/* ─── NAV SCROLL STATE ──────────────────────────── */
+const nav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ─── NAV ACTIVE HIGHLIGHTING ───────────────────── */
+const navLinks = document.querySelectorAll('.nav-center a');
+const sections = document.querySelectorAll('section[id]');
+const navObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(a => {
+        const active = a.getAttribute('href') === '#' + e.target.id;
+        a.style.color = active ? 'var(--t0)' : '';
+      });
+    }
+  });
+}, { threshold: 0.4 });
+sections.forEach(s => navObs.observe(s));
+
+/* ─── REVEAL ANIMATIONS ─────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('on');
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+revealEls.forEach(el => revealObs.observe(el));
+
+/* ─── ANIMATED STAT COUNTERS ────────────────────── */
+function animateCount(el, target, duration = 1800) {
+  const start = performance.now();
+  const update = (now) => {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.floor(eased * target).toLocaleString();
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = target.toLocaleString();
+  };
+  requestAnimationFrame(update);
+}
+const counterEls = document.querySelectorAll('[data-count]');
+const counterObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCount(e.target, parseInt(e.target.dataset.count));
+      counterObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.5 });
+counterEls.forEach(el => counterObs.observe(el));
+
+/* ─── HORIZON BAR ANIMATIONS ────────────────────── */
+const rFills = document.querySelectorAll('.r-fill');
+const barObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const w = e.target.dataset.w;
+      setTimeout(() => { e.target.style.width = w + '%'; }, 200);
+      barObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.3 });
+rFills.forEach(b => barObs.observe(b));
+
+/* ─── TICKER ROWS (Meghadoot scenario) ──────────── */
+const tickerBox = document.getElementById('ticker-box');
+const tickerRows = tickerBox.querySelectorAll('.ticker-row');
+const tickerObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tickerRows.forEach(row => {
+        const delay = parseInt(row.dataset.delay || 0);
+        setTimeout(() => row.classList.add('tshow'), delay);
+      });
+      tickerObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.2 });
+tickerObs.observe(tickerBox);
+
+/* ─── PARTICLE CANVAS ───────────────────────────── */
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], mouse = { x: -1000, y: -1000 };
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  function Particle() {
+    this.reset();
+  }
+  Particle.prototype.reset = function() {
+    this.x  = Math.random() * W;
+    this.y  = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.3;
+    this.vy = (Math.random() - 0.5) * 0.3;
+    this.r  = Math.random() * 1.5 + 0.3;
+    this.alpha = Math.random() * 0.5 + 0.1;
+    this.life = 0;
+    this.maxLife = 400 + Math.random() * 400;
+    // colour variety
+    const cols = ['0,212,255', '255,77,46', '255,186,8', '0,229,152'];
+    this.col = cols[Math.floor(Math.random() * cols.length)];
+  };
+  Particle.prototype.update = function() {
+    // Slight attraction to mouse
+    const dx = mouse.x - this.x;
+    const dy = mouse.y - this.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist < 200) {
+      this.vx += dx / dist * 0.012;
+      this.vy += dy / dist * 0.012;
+    }
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vx *= 0.99;
+    this.vy *= 0.99;
+    this.life++;
+    if (this.life > this.maxLife || this.x < 0 || this.x > W || this.y < 0 || this.y > H) {
+      this.reset();
+    }
+  };
+  Particle.prototype.draw = function() {
+    const fade = Math.min(this.life / 60, 1) * Math.min(1, (this.maxLife - this.life) / 60);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.col},${this.alpha * fade})`;
+    ctx.fill();
+  };
+
+  function init() {
+    resize();
+    particles = [];
+    const count = Math.min(120, Math.floor(W * H / 8000));
+    for (let i = 0; i < count; i++) {
+      const p = new Particle();
+      p.life = Math.floor(Math.random() * p.maxLife); // stagger
+      particles.push(p);
+    }
+  }
+
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 90) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,212,255,${(1 - d / 90) * 0.06})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    drawConnections();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', init, { passive: true });
+  document.getElementById('hero').addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+  document.getElementById('hero').addEventListener('mouseleave', () => {
+    mouse.x = -1000; mouse.y = -1000;
+  });
+
+  // Wait for fonts/layout
+  window.addEventListener('load', () => { init(); loop(); });
+})();
+
+/* ─── 3D CARD TILT ──────────────────────────────── */
+document.querySelectorAll('.sc-card, .r-card, .card, .ops-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width  / 2;
+    const cy = rect.top  + rect.height / 2;
+    const dx = (e.clientX - cx) / (rect.width  / 2);
+    const dy = (e.clientY - cy) / (rect.height / 2);
+    const tiltX = dy * -5;
+    const tiltY = dx *  5;
+    card.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-6px)`;
+  });
+  card.addEventListener('mouseleave', () => {
+    card.style.transform = '';
+    card.style.transition = 'transform 0.6s cubic-bezier(0.16,1,0.3,1)';
+  });
+  card.addEventListener('mouseenter', () => {
+    card.style.transition = 'transform 0.1s ease';
+  });
+});
+</script>
+</body>
+</html>
